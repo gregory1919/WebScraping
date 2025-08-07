@@ -1,16 +1,22 @@
-# This is a sample Python script.
+from flask import Flask, request, render_template
+from app.content_harvester import gather_web_content
+from app.product_identifier import identify_retail_products
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+app = Flask(__name__)
 
+@app.route("/", methods=["GET"])
+def home():
+    return render_template("index.html")
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+@app.route("/extract", methods=["POST"])
+def extract():
+    try:
+        url = request.form["url"]
+        text = gather_web_content(url)
+        products = identify_retail_products(text)
+        return render_template("results.html", products=products, url=url)
+    except Exception as e:
+        return render_template("results.html", products=[], url="", error=str(e))
 
-
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+if __name__ == "__main__":
+    app.run(debug=True)
